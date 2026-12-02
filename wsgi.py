@@ -17,7 +17,11 @@ os.environ.setdefault("SECRET_KEY", "change-me-on-pythonanywhere")
 
 from a2wsgi import ASGIMiddleware
 
+from app.db import init_db
 from app.main import app as asgi_app
+
+# Create tables at import time so the ASGI lifespan/startup is minimal on PA.
+init_db()
 
 # PA expects a module-level variable named "application"
 application = ASGIMiddleware(asgi_app)

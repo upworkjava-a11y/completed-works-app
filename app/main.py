@@ -30,17 +30,9 @@ templates.env.globals["product_icon"] = services.product_icon
 
 @app.on_event("startup")
 def on_startup():
+    # Keep startup light for PythonAnywhere/WSGI (a2wsgi). Seeding is done by
+    # ``python scripts/seed_from_excel.py`` or ``python run.py``, not on every worker boot.
     init_db()
-    # Auto-seed if empty
-    with get_db() as conn:
-        n = conn.execute("SELECT COUNT(*) AS c FROM periods").fetchone()["c"]
-    if n == 0:
-        sys_path = str(ROOT)
-        if sys_path not in __import__("sys").path:
-            __import__("sys").path.insert(0, sys_path)
-        from scripts.seed_from_excel import seed
-
-        seed()
 
 
 def lang_from(request: Request) -> str:
