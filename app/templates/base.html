@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ t(lang, 'app_name') }} · Ipoteka bank OTP Group</title>
+  <link rel="stylesheet" href="/static/css/app.css" />
+  <script src="/static/js/lucide.min.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><i data-lucide="landmark" width="22" height="22"></i></div>
+        <div>
+          <div class="brand-title">Ipoteka bank OTP Group</div>
+          <div class="brand-sub">{{ t(lang, 'app_name') }}</div>
+        </div>
+      </div>
+
+      {% if is_admin_area and user %}
+      <div class="admin-pill" style="margin:0 10px 14px;">
+        <i data-lucide="shield" width="14" height="14"></i>
+        {{ user.name }} ({{ user.username }})
+      </div>
+      <nav class="nav">
+        <div class="section-label">Admin</div>
+        <a href="/admin?lang={{ lang }}{% if period %}&period={{ period.id }}{% endif %}" class="{% if request.url.path == '/admin' %}active{% endif %}">
+          <i data-lucide="layout-dashboard" width="18" height="18"></i> {{ t(lang, 'dashboard') }}
+        </a>
+        <a href="/admin/works/schedule?lang={{ lang }}{% if period %}&period={{ period.id }}{% endif %}" class="{% if 'schedule' in request.url.path %}active{% endif %}">
+          <i data-lucide="list-tree" width="18" height="18"></i> {{ t(lang, 'nav_schedule') }}
+        </a>
+        <a href="/admin/works/total?lang={{ lang }}{% if period %}&period={{ period.id }}{% endif %}" class="{% if request.url.path.endswith('/total') %}active{% endif %}">
+          <i data-lucide="sigma" width="18" height="18"></i> {{ t(lang, 'nav_total') }}
+        </a>
+        <a href="/admin/periods?lang={{ lang }}" class="{% if 'periods' in request.url.path %}active{% endif %}">
+          <i data-lucide="calendar-range" width="18" height="18"></i> {{ t(lang, 'nav_periods') }}
+        </a>
+        <a href="/admin/products?lang={{ lang }}" class="{% if 'products' in request.url.path %}active{% endif %}">
+          <i data-lucide="package" width="18" height="18"></i> {{ t(lang, 'nav_products') }}
+        </a>
+        <a href="/admin/categories?lang={{ lang }}" class="{% if 'categories' in request.url.path %}active{% endif %}">
+          <i data-lucide="tags" width="18" height="18"></i> {{ t(lang, 'nav_categories') }}
+        </a>
+        <a href="/admin/audit?lang={{ lang }}" class="{% if 'audit' in request.url.path %}active{% endif %}">
+          <i data-lucide="scroll-text" width="18" height="18"></i> {{ t(lang, 'nav_audit') }}
+        </a>
+        <a href="/admin/export?lang={{ lang }}{% if period %}&period={{ period.id }}{% endif %}">
+          <i data-lucide="download" width="18" height="18"></i> {{ t(lang, 'export') }}
+        </a>
+        <div class="section-label">Exit</div>
+        <a href="/?lang={{ lang }}"><i data-lucide="eye" width="18" height="18"></i> {{ t(lang, 'nav_public') }}</a>
+        <a href="/admin/logout"><i data-lucide="log-out" width="18" height="18"></i> {{ t(lang, 'nav_logout') }}</a>
+      </nav>
+      {% else %}
+      <nav class="nav">
+        <a href="/?lang={{ lang }}{% if period %}&period={{ period.id }}{% endif %}" class="{% if request.url.path == '/' %}active{% endif %}">
+          <i data-lucide="home" width="18" height="18"></i> {{ t(lang, 'nav_home') }}
+        </a>
+        <a href="/schedule?lang={{ lang }}{% if period %}&period={{ period.id }}{% endif %}" class="{% if request.url.path.startswith('/schedule') %}active{% endif %}">
+          <i data-lucide="list-tree" width="18" height="18"></i> {{ t(lang, 'nav_schedule') }}
+        </a>
+        <a href="/total?lang={{ lang }}{% if period %}&period={{ period.id }}{% endif %}" class="{% if request.url.path.startswith('/total') %}active{% endif %}">
+          <i data-lucide="sigma" width="18" height="18"></i> {{ t(lang, 'nav_total') }}
+        </a>
+        <div class="section-label">Admin</div>
+        <a href="/admin/login?lang={{ lang }}">
+          <i data-lucide="shield" width="18" height="18"></i> {{ t(lang, 'nav_admin') }}
+        </a>
+      </nav>
+      {% endif %}
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="page-title">
+          <h1>{% block title %}{{ t(lang, 'app_name') }}{% endblock %}</h1>
+          <p>{% block subtitle %}{{ t(lang, 'subtitle') }}{% endblock %}</p>
+        </div>
+        <div class="toolbar">
+          {% if periods %}
+          <form method="get" class="toolbar" id="periodForm">
+            <input type="hidden" name="lang" value="{{ lang }}" />
+            <label class="chip" style="gap:8px; display:inline-flex; align-items:center;">
+              <i data-lucide="calendar" width="16" height="16"></i>
+              <select class="select" name="period" onchange="this.form.submit()" style="border:none; box-shadow:none; padding:0; background:transparent;">
+                {% for p in periods %}
+                <option value="{{ p.id }}" {% if period and p.id == period.id %}selected{% endif %}>{{ period_label(p, lang) }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          </form>
+          {% endif %}
+          <div class="lang-switch" aria-label="Language">
+            <a href="?lang=uz{% if period %}&period={{ period.id }}{% endif %}" class="{% if lang=='uz' %}active{% endif %}">UZ</a>
+            <a href="?lang=ru{% if period %}&period={{ period.id }}{% endif %}" class="{% if lang=='ru' %}active{% endif %}">RU</a>
+            <a href="?lang=en{% if period %}&period={{ period.id }}{% endif %}" class="{% if lang=='en' %}active{% endif %}">EN</a>
+          </div>
+        </div>
+      </div>
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <div class="toast" id="toast"><i data-lucide="check" width="16" height="16"></i> <span></span></div>
+  <script src="/static/js/app.js"></script>
+  <script>
+    function paintIcons(){ if (window.lucide) lucide.createIcons(); }
+    document.addEventListener('DOMContentLoaded', paintIcons);
+    window.addEventListener('load', paintIcons);
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

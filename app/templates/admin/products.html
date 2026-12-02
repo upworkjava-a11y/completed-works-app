@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ t(lang, 'nav_products') }}{% endblock %}
+{% block content %}
+<div class="card">
+  <table class="simple-table">
+    <thead>
+      <tr>
+        <th>#</th><th>EN</th><th>UZ</th><th>RU</th><th>{{ t(lang, 'col_process') }}</th><th>{{ t(lang, 'col_sale') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td>{{ p.sort_order }}</td>
+        <td>{{ p.name_en }}</td>
+        <td>{{ p.name_uz }}</td>
+        <td>{{ p.name_ru }}</td>
+        <td>{{ p.process }}</td>
+        <td>{{ p.sale_maintenance }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

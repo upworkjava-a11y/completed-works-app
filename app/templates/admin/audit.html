@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ t(lang, 'nav_audit') }}{% endblock %}
+{% block content %}
+<div class="card">
+  <table class="simple-table">
+    <thead><tr><th>When</th><th>User</th><th>Action</th><th>Entity</th><th>New</th></tr></thead>
+    <tbody>
+      {% for a in audit %}
+      <tr>
+        <td>{{ a.created_at }}</td>
+        <td>{{ a.username or '—' }}</td>
+        <td>{{ a.action }}</td>
+        <td>{{ a.entity }} #{{ a.entity_id or '' }}</td>
+        <td class="muted" style="max-width:280px; overflow:hidden; text-overflow:ellipsis;">{{ a.new_value or '' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">{{ t(lang, 'empty') }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

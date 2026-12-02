@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "macros.html" import kpi_cards, schedule_table %}
+{% block title %}{{ t(lang, 'nav_schedule') }}{% endblock %}
+{% block content %}
+{{ kpi_cards(kpis, lang) }}
+{{ schedule_table(schedule, lang, False, period, kpis) }}
+{% endblock %}

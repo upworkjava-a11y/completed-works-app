@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "macros.html" import kpi_cards, schedule_table %}
+{% block title %}{{ t(lang, 'nav_schedule') }}{% endblock %}
+{% block subtitle %}Admin · {{ t(lang, 'subtitle') }}{% endblock %}
+{% block content %}
+<div data-saved="{{ t(lang, 'saved') }}" data-confirm-delete="{{ t(lang, 'confirm_delete') }}" id="adminMeta">
+{{ kpi_cards(kpis, lang) }}
+{{ schedule_table(schedule, lang, True, period, kpis, categories) }}
+</div>
+{% endblock %}
