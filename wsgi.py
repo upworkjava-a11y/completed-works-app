@@ -23,5 +23,6 @@ from app.main import app as asgi_app
 # Create tables at import time so the ASGI lifespan/startup is minimal on PA.
 init_db()
 
-# PA expects a module-level variable named "application"
-application = ASGIMiddleware(asgi_app)
+# wait_time caps how long PA Reload waits for ASGI lifespan startup.
+# Without it, the worker can hang and PA shows "took a long time to reload".
+application = ASGIMiddleware(asgi_app, wait_time=5.0)

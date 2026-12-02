@@ -10,7 +10,6 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.auth import authenticate, get_current_user, login_user, logout_user
-from app.db import get_db, init_db, rows_to_list
 from app.i18n import period_label, product_name, t
 from app import services
 
@@ -28,11 +27,9 @@ templates.env.globals["period_label"] = period_label
 templates.env.globals["product_icon"] = services.product_icon
 
 
-@app.on_event("startup")
-def on_startup():
-    # Keep startup light for PythonAnywhere/WSGI (a2wsgi). Seeding is done by
-    # ``python scripts/seed_from_excel.py`` or ``python run.py``, not on every worker boot.
-    init_db()
+# DB init runs in wsgi.py at import time (PythonAnywhere). Local ``run.py`` also
+# calls init_db()/seed itself. Avoid FastAPI startup/lifespan hooks here — they
+# can hang under a2wsgi and make PA Reload time out.
 
 
 def lang_from(request: Request) -> str:
