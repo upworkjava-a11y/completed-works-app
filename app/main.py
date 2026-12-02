@@ -64,6 +64,11 @@ def set_lang_cookie(response: Response, lang: str):
     response.set_cookie("lang", lang, max_age=60 * 60 * 24 * 365)
 
 
+def render(request: Request, name: str, context: dict, status_code: int = 200):
+    """Starlette 1.x TemplateResponse(request, name, context)."""
+    return templates.TemplateResponse(request, name, context, status_code=status_code)
+
+
 # ─── Public pages ─────────────────────────────────────────────
 
 
@@ -71,7 +76,7 @@ def set_lang_cookie(response: Response, lang: str):
 def home(request: Request):
     ctx = base_ctx(request)
     kpis = services.get_kpis(ctx["period"]["id"]) if ctx["period"] else None
-    response = templates.TemplateResponse("public/home.html", {**ctx, "kpis": kpis})
+    response = render(request, "public/home.html", {**ctx, "kpis": kpis})
     set_lang_cookie(response, ctx["lang"])
     return response
 
@@ -81,7 +86,8 @@ def schedule_public(request: Request):
     ctx = base_ctx(request)
     schedule = services.get_schedule(ctx["period"]["id"]) if ctx["period"] else []
     kpis = services.get_kpis(ctx["period"]["id"]) if ctx["period"] else None
-    response = templates.TemplateResponse(
+    response = render(
+        request,
         "public/schedule.html",
         {**ctx, "schedule": schedule, "kpis": kpis, "editable": False},
     )
@@ -94,7 +100,8 @@ def total_public(request: Request):
     ctx = base_ctx(request)
     schedule = services.get_schedule(ctx["period"]["id"]) if ctx["period"] else []
     kpis = services.get_kpis(ctx["period"]["id"]) if ctx["period"] else None
-    response = templates.TemplateResponse(
+    response = render(
+        request,
         "public/total.html",
         {**ctx, "schedule": schedule, "kpis": kpis},
     )
@@ -110,7 +117,7 @@ def admin_login_page(request: Request):
     if get_current_user(request):
         return RedirectResponse("/admin", status_code=302)
     ctx = base_ctx(request, error=None)
-    return templates.TemplateResponse("admin/login.html", ctx)
+    return render(request, "admin/login.html", ctx)
 
 
 @app.post("/admin/login")
@@ -118,7 +125,7 @@ def admin_login(request: Request, username: str = Form(...), password: str = For
     user = authenticate(username.strip(), password)
     if not user:
         ctx = base_ctx(request, error=t(lang_from(request), "login_error"))
-        return templates.TemplateResponse("admin/login.html", ctx, status_code=401)
+        return render(request, "admin/login.html", ctx, status_code=401)
     login_user(request, user)
     return RedirectResponse("/admin", status_code=302)
 
@@ -146,7 +153,7 @@ def admin_dashboard(request: Request):
     ctx = base_ctx(request)
     kpis = services.get_kpis(ctx["period"]["id"]) if ctx["period"] else None
     audit = services.recent_audit(15)
-    return templates.TemplateResponse("admin/dashboard.html", {**ctx, "kpis": kpis, "audit": audit})
+    return render(request, "admin/dashboard.html", {**ctx, "kpis": kpis, "audit": audit})
 
 
 @app.get("/admin/works/schedule", response_class=HTMLResponse)
@@ -157,7 +164,8 @@ def admin_schedule(request: Request):
     schedule = services.get_schedule(ctx["period"]["id"]) if ctx["period"] else []
     kpis = services.get_kpis(ctx["period"]["id"]) if ctx["period"] else None
     cats = services.list_categories()
-    return templates.TemplateResponse(
+    return render(
+        request,
         "admin/schedule.html",
         {**ctx, "schedule": schedule, "kpis": kpis, "categories": cats, "editable": True},
     )
@@ -170,7 +178,7 @@ def admin_total(request: Request):
     ctx = base_ctx(request)
     schedule = services.get_schedule(ctx["period"]["id"]) if ctx["period"] else []
     kpis = services.get_kpis(ctx["period"]["id"]) if ctx["period"] else None
-    return templates.TemplateResponse("admin/total.html", {**ctx, "schedule": schedule, "kpis": kpis})
+    return render(request, "admin/total.html", {**ctx, "schedule": schedule, "kpis": kpis})
 
 
 @app.get("/admin/periods", response_class=HTMLResponse)
@@ -178,7 +186,7 @@ def admin_periods(request: Request):
     if not require_admin_html(request):
         return RedirectResponse("/admin/login", status_code=302)
     ctx = base_ctx(request)
-    return templates.TemplateResponse("admin/periods.html", ctx)
+    return render(request, "admin/periods.html", ctx)
 
 
 @app.post("/admin/periods")
@@ -203,7 +211,7 @@ def admin_products(request: Request):
         return RedirectResponse("/admin/login", status_code=302)
     ctx = base_ctx(request)
     products = services.list_products(active_only=False)
-    return templates.TemplateResponse("admin/products.html", {**ctx, "products": products})
+    return render(request, "admin/products.html", {**ctx, "products": products})
 
 
 @app.get("/admin/categories", response_class=HTMLResponse)
@@ -212,7 +220,7 @@ def admin_categories(request: Request):
         return RedirectResponse("/admin/login", status_code=302)
     ctx = base_ctx(request)
     categories = services.list_categories(active_only=False)
-    return templates.TemplateResponse("admin/categories.html", {**ctx, "categories": categories})
+    return render(request, "admin/categories.html", {**ctx, "categories": categories})
 
 
 @app.get("/admin/audit", response_class=HTMLResponse)
@@ -220,7 +228,7 @@ def admin_audit(request: Request):
     if not require_admin_html(request):
         return RedirectResponse("/admin/login", status_code=302)
     ctx = base_ctx(request)
-    return templates.TemplateResponse("admin/audit.html", {**ctx, "audit": services.recent_audit(100)})
+    return render(request, "admin/audit.html", {**ctx, "audit": services.recent_audit(100)})
 
 
 @app.get("/admin/export")
